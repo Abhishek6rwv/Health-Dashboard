@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+     <link rel="shortcut icon" href="health.png" type="image/png">
+    <title>Health Compass Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.45s ease-out;
+        }
+
+        .card-shadow {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .hidden-section {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans antialiased text-gray-900">
+
+    <!-- Hero + nav (kept simple) -->
+    <section
+        class="relative bg-cover bg-center h-[260px] flex flex-col justify-center items-center text-center px-4 md:px-0"
+        style="background-image: url('https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c92abf2d-a25c-464d-9879-c122bb8d0cd4.png');">
+        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+        <div class="relative max-w-4xl">
+            <h1 class="text-white text-3xl md:text-4xl font-extrabold drop-shadow-lg">Health Compass</h1>
+            <p class="text-white mt-2 max-w-2xl mx-auto">Track metrics, record steps and view history — everything saved
+                locally.</p>
+
+
+            <div class="mt-6 flex justify-center gap-3">
+                <button onclick="showSection('dashboard-section')"
+                    class="px-4 py-2 rounded-full bg-white text-gray-900">Dashboard</button>
+                <button onclick="showSection('addmetric-section')"
+                    class="px-4 py-2 rounded-full bg-blue-600 text-white">+ Add Metric</button>
+                <button onclick="showSection('history-section')"
+                    class="px-4 py-2 rounded-full bg-white text-gray-900">History</button>
+
+                <!-- ✅ New Steps Calculator button -->
+                <button onclick="location.href='steps.html'"
+                    class="flex items-center gap-2 px-4 py-2 bg-white text-gray-800 font-semibold rounded-full shadow-inner transition transform hover:bg-gray-100 hover:scale-105">
+                    Steps Calculator
+                </button>
+            </div>
+
+    </section>
+
+    <main class="max-w-5xl mx-auto mt-8 px-4 md:px-0">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard-section">
+            <header class="text-center mb-8">
+                <h2 class="text-2xl font-bold">Health Dashboard</h2>
+                <p class="text-gray-600">Summary of your recorded metrics</p>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <article class="card-shadow bg-white rounded-lg p-6 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Total Records</p>
+                        <p id="total-records" class="text-3xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="rounded-full bg-blue-600 p-3 text-white"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 13h2v-2H3v2zM7 16h2v-2H7v2zM11 10h2V8h-2v2zM15 14h2v-2h-2v2zM19 12h2v-2h-2v2z" />
+                        </svg></div>
+                </article>
+
+                <article class="card-shadow bg-white rounded-lg p-6 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Active Metrics</p>
+                        <p id="active-metrics" class="text-3xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="rounded-full bg-green-500 p-3 text-white"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
+                        </svg></div>
+                </article>
+
+                <article class="card-shadow bg-white rounded-lg p-6 flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-xs text-gray-500 uppercase">Steps Today</p>
+                        <p id="steps-count" class="text-3xl font-bold mt-1">0</p>
+                        <p class="text-sm text-gray-500 mt-1">Goal: 10,000 steps</p>
+                        <div class="h-2 bg-gray-200 rounded-full mt-2 overflow-hidden">
+                            <div id="steps-progress" class="h-2 bg-green-500 rounded-full" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="rounded-full bg-yellow-500 p-3 text-white"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 8c-1.657 0-3 1.343-3 3v6h6v-6c0-1.657-1.343-3-3-3z" />
+                        </svg></div>
+                </article>
+
+                <article class="card-shadow bg-white rounded-lg p-6 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Health Score</p>
+                        <p class="text-3xl font-bold mt-1">Good</p>
+                    </div>
+                    <div class="rounded-full bg-red-500 p-3 text-white"><svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 21s-1-1.1-2-2.25C7 16.25 4 13.5 4 10.5 4 7.4 6.4 5 9.5 5c1.54 0 3 .99 3.5 2.36C13.5 5.99 15 5 16.5 5 19.6 5 22 7.4 22 10.5c0 3-3 5.75-6 8.25-1 1.15-2 2.25-2 2.25z" />
+                        </svg></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ADD METRIC -->
+        <section id="addmetric-section" class="hidden-section mt-10 bg-white rounded-lg p-8 shadow-lg">
+            <h3 class="text-lg font-semibold mb-2">Record Health Metric</h3>
+            <p class="text-gray-600 mb-6">Add a new metric to your history</p>
+
+            <form id="metric-form" class="space-y-4 max-w-xl">
+                <label class="block">
+                    Metric Type *
+                    <select id="metricType" class="w-full p-3 border rounded-lg" required>
+                        <option value="" disabled selected>Select metric type</option>
+                        <option>⚖️ Weight</option>
+                        <option>📊 BMI</option>
+                        <option>❤️ Blood Pressure</option>
+                        <option>❤️ Heart Rate</option>
+                        <option>🌙 Sleep Hours</option>
+                        <option>🌡️ Body Temperature</option>
+                    </select>
+                </label>
+
+                <div class="flex gap-4">
+                    <label class="flex-1 block">
+                        Value *
+                        <input id="value" type="number" step="any" class="w-full p-3 border rounded-lg" required />
+                    </label>
+                    <label class="w-32 block">
+                        Unit
+                        <input id="unit" type="text" class="w-full p-3 border rounded-lg" />
+                    </label>
+                </div>
+
+                <label class="block">
+                    Comment
+                    <textarea id="comment" rows="3" class="w-full p-3 border rounded-lg"
+                        placeholder="Optional comment"></textarea>
+                </label>
+
+                <div class="flex gap-3 items-center">
+                    <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg">+ Record Health
+                        Metric</button>
+                    <button type="button" onclick="showSection('dashboard-section')"
+                        class="px-4 py-2 rounded-lg bg-gray-100 hover:scale-105">Back</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history-section" class="hidden-section mt-10 bg-white rounded-lg p-6 shadow-lg">
+            <h3 class="text-lg font-semibold mb-2">Metric History</h3>
+            <p class="text-gray-600 mb-4">All recorded metrics (latest at top)</p>
+
+            <div class="overflow-auto">
+                <table class="w-full border border-gray-200 rounded-lg overflow-hidden">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-3 text-left">Metric</th>
+                            <th class="p-3 text-left">Value</th>
+                            <th class="p-3 text-left">Date</th>
+                            <th class="p-3 text-left">Status</th>
+                            <th class="p-3 text-left">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table">
+                        <!-- rows inserted by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elements
+            const sections = ['dashboard-section', 'addmetric-section', 'history-section'];
+            const metricForm = document.getElementById('metric-form');
+            const metricTypeEl = document.getElementById('metricType');
+            const unitEl = document.getElementById('unit');
+            const valueEl = document.getElementById('value');
+            const commentEl = document.getElementById('comment');
+            const totalRecordsEl = document.getElementById('total-records');
+            const activeMetricsEl = document.getElementById('active-metrics');
+            const stepsCountEl = document.getElementById('steps-count');
+            const stepsProgressEl = document.getElementById('steps-progress');
+            const historyTable = document.getElementById('history-table');
+
+            const stepsGoal = 10000;
+
+            // State
+            let historyData = JSON.parse(localStorage.getItem('healthHistory') || "[]");
+            let savedSteps = parseInt(localStorage.getItem('dashboardSteps') || '0');
+
+            // --- Update Dashboard ---
+            function updateDashboardFromHistory() {
+                // total records
+                totalRecordsEl.textContent = historyData.length;
+
+                // active metrics
+                const activeSet = new Set(historyData.map(h => h.metric));
+                activeMetricsEl.textContent = activeSet.size;
+
+                // steps
+                const stepsSum = historyData.reduce((s, e) => (e.metric === '📈 Steps') ? s + Number(e.value) : s, 0);
+                stepsCountEl.textContent = (stepsSum || 0).toLocaleString();
+                stepsProgressEl.style.width = Math.min(((stepsSum || 0) / stepsGoal) * 100, 100) + "%";
+
+                // Save to localStorage
+                localStorage.setItem('dashboardSteps', String(stepsSum || 0));
+            }
+
+            // --- Render History ---
+            function renderHistory() {
+                historyTable.innerHTML = "";
+                if (!historyData.length) {
+                    historyTable.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No records yet</td></tr>`;
+                    return;
+                }
+
+                for (let i = historyData.length - 1; i >= 0; i--) {
+                    const entry = historyData[i];
+                    const metric = entry.metric || "";
+                    const val = entry.value;
+                    const unit = entry.unit ? ` ${entry.unit}` : "";
+                    const date = entry.date || "";
+                    const status = entry.status || "";
+                    const statusColor = entry.statusColor || "text-gray-600";
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                <td class="border-b p-3">${metric}</td>
+                <td class="border-b p-3">${val}${unit}</td>
+                <td class="border-b p-3">${date}</td>
+                <td class="border-b p-3 ${statusColor} font-semibold">${status}</td>
+                <td class="border-b p-3">
+                    <button data-index="${i}" class="text-red-600 hover:underline delete-btn">Delete</button>
+                </td>
+            `;
+                    historyTable.appendChild(row);
+                }
+
+                // Delete record handler
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = Number(e.currentTarget.getAttribute('data-index'));
+                        if (!Number.isFinite(idx)) return;
+                        if (!confirm('Delete this record?')) return;
+                        historyData.splice(idx, 1);
+                        localStorage.setItem('healthHistory', JSON.stringify(historyData));
+                        updateDashboardFromHistory();
+                        renderHistory();
+                    });
+                });
+            }
+
+            // --- Autofill Unit ---
+            function autofillUnitFor(metric) {
+                switch (metric) {
+                    case "⚖️ Weight": return "kg";
+                    case "📊 BMI": return "kg/m²";
+                    case "❤️ Blood Pressure": return "mmHg";
+                    case "❤️ Heart Rate": return "BPM";
+                    case "🌙 Sleep Hours": return "hours";
+                    case "🌡️ Body Temperature": return "°C";
+                    default: return "";
+                }
+            }
+            metricTypeEl.addEventListener('change', () => {
+                unitEl.value = autofillUnitFor(metricTypeEl.value);
+            });
+
+            // --- Handle Form Submission ---
+            if (metricForm) {
+                metricForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const metric = metricTypeEl.value;
+                    const value = parseFloat(valueEl.value);
+                    const unit = unitEl.value.trim();
+                    const comment = commentEl.value.trim();
+
+                    if (!metric || isNaN(value)) {
+                        alert('⚠️ Please select a metric and enter a numeric value.');
+                        return;
+                    }
+
+                    // Determine status
+                    let status = 'Recorded';
+                    let statusColor = 'text-blue-600';
+                    if (metric === '❤️ Heart Rate') {
+                        if (value >= 60 && value <= 100) { status = 'Good'; statusColor = 'text-green-600'; }
+                        else { status = 'Check'; statusColor = 'text-red-600'; }
+                    } else if (metric === '🌙 Sleep Hours') {
+                        if (value >= 7) { status = 'Adequate'; statusColor = 'text-yellow-500'; }
+                        else { status = 'Low'; statusColor = 'text-red-600'; }
+                    } else if (metric === '📈 Steps') {
+                        status = 'Logged'; statusColor = 'text-green-600';
+                    }
+
+                    // Create entry
+                    const now = new Date();
+                    const date = now.toLocaleString();
+                    const entry = { metric, value, unit, comment, date, status, statusColor };
+
+                    historyData.push(entry);
+                    localStorage.setItem('healthHistory', JSON.stringify(historyData));
+
+                    // Update dashboard + UI
+                    updateDashboardFromHistory();
+                    renderHistory();
+
+                    // Reset form
+                    metricForm.reset();
+                    unitEl.value = '';
+                    alert('✅ Metric recorded successfully!');
+                    showSection('history-section');
+                });
+            }
+
+            // --- Section Navigation ---
+            function showSection(sectionId) {
+                sections.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    if (id === sectionId) {
+                        el.classList.add('fade-enter', 'fade-enter-active');
+                        el.style.display = 'block';
+                        setTimeout(() => el.classList.remove('fade-enter', 'fade-enter-active'), 450);
+                    } else {
+                        el.style.display = 'none';
+                    }
+                });
+            }
+            window.showSection = showSection;
+
+            // --- Init ---
+            updateDashboardFromHistory();
+            renderHistory();
+            showSection('dashboard-section');
+        });
+    </script>
+
+
+
+
+</body>
+
+</html>

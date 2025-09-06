@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="health.png" type="image/png">
+    <title>Steps Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50">
+
+    <section class="flex items-center justify-center min-h-screen px-4">
+        <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800 text-center">Steps Calculator</h2>
+            <p class="text-gray-600 mb-6 text-center">Enter your height and distance walked to estimate your steps.</p>
+
+            <form id="steps-form" class="space-y-4">
+                <label class="block">
+                    Distance:
+                    <div class="flex gap-2 mt-1">
+                        <input type="number" id="distance" placeholder="e.g., 1.5" step="0.01"
+                            class="w-full p-3 border rounded-lg" required />
+                        <select id="unit" class="p-3 border rounded-lg">
+                            <option value="meters" selected>Meters</option>
+                            <option value="km">Kilometers</option>
+                        </select>
+                    </div>
+                </label>
+
+                <label class="block">
+                    Height:
+                    <div class="flex gap-2 mt-1">
+                        <input type="number" id="heightCm" placeholder="cm" step="0.1"
+                            class="w-1/3 p-3 border rounded-lg" />
+                        <input type="number" id="heightInch" placeholder="inch" step="0.1"
+                            class="w-1/3 p-3 border rounded-lg" />
+                        <input type="number" id="heightFoot" placeholder="foot" step="0.01"
+                            class="w-1/3 p-3 border rounded-lg" />
+                    </div>
+                    <p class="text-gray-500 text-sm mt-1">You can fill only one; others will auto-clear.</p>
+                </label>
+
+                <button type="submit"
+                    class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition transform hover:scale-105">
+                    Calculate Steps
+                </button>
+
+                <div class="flex justify-center mt-6">
+                    <button onclick="location.href='index.html'"
+                        class="flex items-center gap-2 px-6 py-2 bg-white text-gray-800 font-semibold rounded-full shadow-inner transition transform hover:bg-blue-700 hover:scale-105">
+                        Back
+                    </button>
+                </div>
+            </form>
+
+
+            <div id="result" class="mt-6 text-center text-xl font-semibold text-gray-800"></div>
+        </div>
+    </section>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const heightCm = document.getElementById('heightCm');
+            const heightInch = document.getElementById('heightInch');
+            const heightFoot = document.getElementById('heightFoot');
+            const stepsForm = document.getElementById('steps-form');
+            const resultDiv = document.getElementById('result');
+            const distanceInput = document.getElementById('distance');
+            const unitSelect = document.getElementById('unit');
+
+            function clearOtherHeights(active) {
+                if (active !== 'cm') heightCm.value = '';
+                if (active !== 'inch') heightInch.value = '';
+                if (active !== 'foot') heightFoot.value = '';
+            }
+
+            heightCm?.addEventListener('input', () => { if (heightCm.value) clearOtherHeights('cm'); });
+            heightInch?.addEventListener('input', () => { if (heightInch.value) clearOtherHeights('inch'); });
+            heightFoot?.addEventListener('input', () => { if (heightFoot.value) clearOtherHeights('foot'); });
+
+            function convertHeightToCm() {
+                let cm = parseFloat(heightCm?.value);
+                let inch = parseFloat(heightInch?.value);
+                let foot = parseFloat(heightFoot?.value);
+
+                if (!isNaN(cm) && cm > 0) return cm;
+                if (!isNaN(inch) && inch > 0) return inch * 2.54;
+                if (!isNaN(foot) && foot > 0) return foot * 30.48;
+                return 0;
+            }
+
+            // Load saved steps from localStorage
+            let savedStepsArray = JSON.parse(localStorage.getItem('stepsData') || '[]');
+
+            function updateStepList() {
+                resultDiv.innerHTML = '';
+                if (!savedStepsArray || savedStepsArray.length === 0) {
+                    resultDiv.textContent = "Check Your History.";
+                    return;
+                }
+
+                savedStepsArray.forEach(item => {
+                    const div = document.createElement('div');
+                    div.classList.add('flex', 'justify-center', 'items-center', 'bg-gray-100', 'p-2', 'rounded', 'mb-2');
+                    div.textContent = `${item.steps.toLocaleString()} steps (${item.distance} ${item.unit})`;
+                    resultDiv.appendChild(div);
+                });
+            }
+
+            function updateDashboardSteps() {
+                const totalSteps = savedStepsArray.reduce((sum, item) => sum + item.steps, 0);
+                localStorage.setItem('dashboardSteps', totalSteps);
+
+                const stepsCountEl = document.getElementById('steps-count');
+                const stepsProgressEl = document.getElementById('steps-progress');
+                const stepsGoal = 10000;
+
+                if (stepsCountEl && stepsProgressEl) {
+                    stepsCountEl.textContent = totalSteps.toLocaleString();
+                    stepsProgressEl.style.width = Math.min((totalSteps / stepsGoal) * 100, 100) + "%";
+                }
+            }
+
+            // Initial render
+            updateStepList();
+            updateDashboardSteps();
+
+            stepsForm?.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                let distance = parseFloat(distanceInput.value);
+                const unit = unitSelect.value;
+                const height = convertHeightToCm();
+                if (unit === 'km') distance *= 1000;
+
+                const stepLength = height * 0.415 / 100;
+
+                if (distance > 0 && height > 0) {
+                    const steps = Math.round(distance / stepLength);
+
+                    // Save in stepsData (calculator history)
+
+                    localStorage.setItem('stepsData', JSON.stringify(savedStepsArray));
+
+                    // Save in healthHistory (dashboard + global history)
+                    let historyData = JSON.parse(localStorage.getItem('healthHistory') || "[]");
+                    const now = new Date().toLocaleString();
+                    historyData.push({
+                        metric: "📈 Steps",
+                        value: steps,
+                        unit: "steps",
+                        comment: "From Steps Calculator",
+                        date: now,
+                        status: "Logged",
+                        statusColor: "text-green-600"
+                    });
+                    localStorage.setItem('healthHistory', JSON.stringify(historyData));
+
+                    updateStepList();
+                    updateDashboardSteps();
+
+                    stepsForm.reset();
+                    alert("✅ Steps saved and updated on Dashboard!");
+                } else {
+                    resultDiv.textContent = "Please enter valid numbers!";
+                }
+            });
+
+            unitSelect?.addEventListener('change', () => {
+                distanceInput.value = '';
+            });
+        });
+    </script>
+
+
+
+
+
+</body>
+
+</html>
